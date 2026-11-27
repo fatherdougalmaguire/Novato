@@ -156,11 +156,25 @@ struct NovatoApp: App
 #if DEBUG
             CommandMenu("Debug")
             {
-                Button("Enable/Disable Logging")
+                Button("Enable/Disable Opcode Logging")
                 {
                     Task
                     {
-                        await vm.toggleLogging()
+                        await vm.setOpcodeLogging()
+                    }
+                }
+                Button("Enable/Disable Bank Switch Logging")
+                {
+                    Task
+                    {
+                        await vm.setBankSwitchLogging()
+                    }
+                }
+                Button("Enable/Disable Memory Access Logging")
+                {
+                    Task
+                    {
+                        await vm.setMemoryAccessLogging()
                     }
                 }
                 Button("Generate Maskable Interrupt")

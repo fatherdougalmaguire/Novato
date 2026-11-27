@@ -532,7 +532,7 @@ actor microbee
         var EI : UInt8 = 0          // JSON psuedo-register - track whether previous instruction was EI - 8 bit
     }
     
-    private var logInstructions : Bool = false
+    private var opcodeLogging : Bool = false
     
     private var isStepping = false
     private var breakpointHit = false
@@ -667,11 +667,40 @@ actor microbee
         bus.crtc.setCharacterClock(clockSpeedMultiplier: self.clockSpeedMultiplier)
     }
     
-    func toggleLogging()
+    func setOpcodeLogging()
     
     {
-        logInstructions.toggle()
-//        bus.crtc.toggleLogging()
+        opcodeLogging.toggle()
+    }
+    
+    func setBankSwitchLogging()
+    
+    {
+        bus.bankSwitchLogging.toggle()
+    }
+    
+    func setMemoryAccessLogging()
+    
+    {
+        bus.memoryAccessLogging.toggle()
+    }
+    
+    func getOpcodeLogging() -> Bool
+    
+    {
+        return opcodeLogging
+    }
+    
+    func getBankSwitchLogging() -> Bool
+    
+    {
+        return bus.bankSwitchLogging
+    }
+    
+    func getMemoryAccessLogging() -> Bool
+    
+    {
+        return bus.memoryAccessLogging
     }
     
     func updateMemoryInspector(address: UInt16)
@@ -1504,7 +1533,7 @@ actor microbee
     func logInstructionDetails(instructionDetails: String = "Unknown opcode", opcode: [UInt8], values: [UInt8] = [], programCounter: UInt16)
     {
         #if DEBUG
-        if  logInstructions
+        if opcodeLogging
         {
             let opcodeString = z80Disassembler.decodeInstructions(address: programCounter, bytes: opcode+values).trimmingCharacters(in: .whitespaces)
             let registerString = " AF:"+String(format: "%04X",registers.AF)+" BC:"+String(format: "%04X",registers.BC)+" DE:"+String(format: "%04X",registers.DE)+" HL:"+String(format: "%04X",registers.HL)+" R16:"+String(format: "%02X",bus.crtc.registers.R16)+" R17:"+String(format: "%02X",bus.crtc.registers.R17)+" R18:"+String(format: "%02X",bus.crtc.registers.R18)+" R19:"+String(format: "%02X",bus.crtc.registers.R19)+" R31:"+String(format: "%02X",bus.crtc.registers.R31)+" status:"+String(format: "%02X",bus.crtc.registers.statusRegister)+" tstates:"+String(totalTStates)
@@ -15448,6 +15477,7 @@ actor microbee
         registers.P = 0 // default value for all instructions except LD A,I and LD A,R
        // preserveEI = registers.EI
         registers.EI = 0 // default value for all instructions except LD A,I and LD A,R
+        bus.PC = registers.PC
         switch opcode1
         {
         case 0x00: // NOP - 00 - No operation is performed

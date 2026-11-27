@@ -6,13 +6,15 @@ struct videoMemoryInspectorView: View
     @State private var memoryAddressText = "0000"
     @State private var videoMemorySelection = "Video RAM"
     let videoMemoryOptions = ["Video RAM", "Attribute RAM", "Colour RAM", "Font ROM", "PCG Bank 0", "PCG Bank 1","PCG Bank 2","PCG Bank 3","PCG Bank 4","PCG Bank 5","PCG Bank 6","PCG Bank 7"]
-
+    @State private var page : UInt16 = 0
+    
     struct MemoryRowView: View
     {
         let row: Int
         let snapshot: microbeeSnapshot
         let vm: emulatorViewModel
         let videoRAMType : String
+        let page : UInt16
         
         func mapascii (ascii : UInt8) -> String
         {
@@ -31,29 +33,29 @@ struct videoMemoryInspectorView: View
                 switch videoRAMType
                 {
                     case "Attribute RAM":
-                        return (0xF000, snapshot.memorySnapshot.attributeRAM.map { UInt8(clamping: Int($0)) })
+                        return (0xF000 &+ page, snapshot.memorySnapshot.attributeRAM.map { UInt8(clamping: Int($0)) })
                     case "Colour RAM":
-                        return (0xF800, snapshot.memorySnapshot.colourRAM.map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.colourRAM.map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 0":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0...0x7ff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0...0x7ff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 1":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x800...0xfff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x800...0xfff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 2":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x1000...0x17ff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x1000...0x17ff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 3":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x1800...0x1fff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x1800...0x1fff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 4":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x2000...0x27ff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x2000...0x27ff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 5":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x2800...0x2fff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x2800...0x2fff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 6":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x3000...0x37ff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x3000...0x37ff].map { UInt8(clamping: Int($0)) })
                     case "PCG Bank 7":
-                        return (0xF800, snapshot.memorySnapshot.pcgRAM[0x3800...0x3fff].map { UInt8(clamping: Int($0)) })
+                        return (0xF800 &+ page, snapshot.memorySnapshot.pcgRAM[0x3800...0x3fff].map { UInt8(clamping: Int($0)) })
                     case "Font ROM":
-                        return (0xF000, snapshot.memorySnapshot.charROM.map { UInt8(clamping: Int($0)) })
+                        return (0xF000 &+ page, snapshot.memorySnapshot.charROM.map { UInt8(clamping: Int($0)) })
                     default:
-                        return (0xF000, snapshot.memorySnapshot.videoRAM.map { UInt8(clamping: Int($0)) })
+                        return (0xF000 &+ page, snapshot.memorySnapshot.videoRAM.map { UInt8(clamping: Int($0)) })
                 }
             }()
             let startAddress = config.start
@@ -94,9 +96,47 @@ struct videoMemoryInspectorView: View
         {
             ScrollView
             {
-                Picker("Video Memory", selection: $videoMemorySelection)
+                HStack
                 {
-                    ForEach(videoMemoryOptions, id: \.self) { Text($0) }
+                    Picker("Video Memory", selection: $videoMemorySelection)
+                    {
+                        ForEach(videoMemoryOptions, id: \.self) { Text($0) }
+                    }
+                
+                    Button
+                    {
+                        Task
+                        {
+                            if page == 0x400
+                            {
+                              page = 0x00
+                            }
+                        }
+                    }
+                    label:
+                    {
+                        Image(systemName: "chevron.left")
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.system(.body, design: .monospaced))
+                    .foregroundColor(.orange)
+                    Button
+                    {
+                        Task
+                        {
+                            if page == 0x00
+                            {
+                              page = 0x400
+                            }
+                        }
+                    }
+                    label:
+                    {
+                        Image(systemName: "chevron.right")
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.system(.body, design: .monospaced))
+                    .foregroundColor(.orange)
                 }
                 
                 Spacer()
@@ -107,7 +147,7 @@ struct videoMemoryInspectorView: View
                     let limit : Int = 32
                     ForEach(0..<limit, id: \.self)
                     {
-                        row in MemoryRowView(row: row, snapshot: snapshot, vm: vm, videoRAMType : videoMemorySelection)
+                        row in MemoryRowView(row: row, snapshot: snapshot, vm: vm, videoRAMType : videoMemorySelection, page : page)
                     }
                 }
             }

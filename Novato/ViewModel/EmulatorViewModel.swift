@@ -78,10 +78,40 @@ final class emulatorViewModel
        await cpu.updateMemoryInspector(address: address)
     }
         
-    func toggleLogging() async
+    func setOpcodeLogging() async
 
     {
-        await cpu.toggleLogging()
+        await cpu.setOpcodeLogging()
+    }
+    
+    func setMemoryAccessLogging() async
+
+    {
+        await cpu.setMemoryAccessLogging()
+    }
+    
+    func setBankSwitchLogging() async
+
+    {
+        await cpu.setBankSwitchLogging()
+    }
+    
+    func getOpcodeLogging() async -> Bool
+
+    {
+        return await cpu.getOpcodeLogging()
+    }
+    
+    func getMemoryAccessLogging() async -> Bool
+
+    {
+        return await cpu.getMemoryAccessLogging()
+    }
+    
+    func getBankSwitchLogging() async -> Bool
+
+    {
+        return await cpu.getBankSwitchLogging()
     }
         
     func setClockSpeedMultiplier(multiplier: Double) async

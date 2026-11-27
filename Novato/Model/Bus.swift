@@ -959,6 +959,11 @@ final class BUS
     let mmu = memoryMapper()
     let pio = z80PIO()
     
+    var bankSwitchLogging : Bool = false
+    var memoryAccessLogging : Bool = false
+    
+    var PC : UInt16 = 0
+    
     var underTest : Bool = false
     
     var premiumGraphics : Bool = false
@@ -1113,6 +1118,12 @@ final class BUS
                         {
                             colourLatch = true
                             mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if colour capability is set
+                            #if DEBUG
+                            if bankSwitchLogging
+                            {
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch on")
+                            }
+                            #endif
                         }
                         if portValue & 0x40 == 0x00
                         {
@@ -1129,6 +1140,12 @@ final class BUS
                                 case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
                                 default: break
                             }
+                            #if DEBUG
+                            if bankSwitchLogging
+                            {
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch off")
+                            }
+                            #endif
                         }
                     }
             case 0x09: break // Colour "Wait off" OUTPUT to port - no idea what this does
@@ -1186,6 +1203,12 @@ final class BUS
                         {
                             crtc.romReadLatch = true
                             mmu.map(readDevice: fontROM, writeDevice: nil, memoryLocation: 0xF000)     // swap in font rom to 0xf000 for reading whilst still allowing writing to video ram/attribute ram/pcg ram
+                            #if DEBUG
+                            if bankSwitchLogging
+                            {
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch on - swap FONT ROM in")
+                            }
+                            #endif
                         }
                         if portValue & 0x01 == 0x00
                         {
@@ -1194,6 +1217,12 @@ final class BUS
                             {
                                 mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)     // swap attribute ram back into 0xF000 if previously enabled
                                 mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)          // swap in colour ram if color ram latch is on
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and colour in")
+                                }
+                                #endif
                             }
                             else if attributeLatch && !colourLatch
                             {
@@ -1210,11 +1239,23 @@ final class BUS
                                 case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
                                 default: break
                                 }
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and pcg in")
+                                }
+                                #endif
                             }
                             else if !attributeLatch && colourLatch
                             {
                                 mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)  // swap video ram back into 0xF000 if previously enabled
                                 mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if color ram latch is on
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and colour in")
+                                }
+                                #endif
                             }
                             else
                             {
@@ -1231,6 +1272,12 @@ final class BUS
                                 case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
                                 default: break
                                 }
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and pcg in")
+                                }
+                                #endif
                             }
                         }
                 }
@@ -1244,6 +1291,12 @@ final class BUS
                     {
                         // bits 0-3 PCG RAM bank select ( only bits 0-2 used for standard 16K PCG RAM )
                         let pcgSelect = portValue & 0x0F
+                        #if DEBUG
+                        if bankSwitchLogging
+                        {
+                            print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set active pcg bank - VML")
+                        }
+                        #endif
                         switch pcgSelect
                         {
                             case 0:
@@ -1277,13 +1330,23 @@ final class BUS
                         {
                             attributeLatch = true
                             mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)
-                          //  print("attribute latch set")
+                            #if DEBUG
+                            if bankSwitchLogging
+                            {
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set attribute RAM - VML")
+                            }
+                            #endif
                         }
                         if portValue & 0x10 == 0x00
                         {
                             attributeLatch = false
                             mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)
-                          //  print("attribute latch reset")
+                            #if DEBUG
+                            if bankSwitchLogging
+                            {
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Reset attribute RAM - VML")
+                            }
+                            #endif
                         }
                     }
                     if portValue & 0x20 == 0x20
@@ -1351,7 +1414,11 @@ final class BUS
             case 0x04: return 0xff // RTC address port
             case 0x07: return 0xff // RTC read port
             case 0x08: return ports.readPort(portNum : realPort)
-            case 0x09: return 0xff // Viatel Video mode INPUT from port
+            case 0x09:
+                //  In a real microbee, IN A,(0x09) halves the dotclock when A = 0x01.  So 40 column mode takes up the entire screen.  This is not necessary for Novato.
+                //  IN A,(0x09) resets the dotclock when A = 0x00
+                //  Register A is the high 8 bits of the address bus for IN A,(x)
+                return 0xff
             case 0x0A:
                 let netRomSelect = portNum >> 8
                 switch netRomSelect
@@ -1442,6 +1509,23 @@ final class BUS
     func writeByte(address: UInt16, value: UInt8)
     {
         mmu.writeByte(address: address, value: value)
+        #if DEBUG
+        if memoryAccessLogging
+        {
+            if (0xf800...0xffff).contains(address)
+            {
+                let bob = String(format: "0x%02x",value)
+                let bill = String(format: "0x%04x", address)
+                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to colour/pcg ram @",bill)
+            }
+            if (0xf000...0xf7ff).contains(address)
+            {
+                let bob = String(format: "0x%02x", value)
+                let bill = String(format: "0x%04x", address)
+                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to video/attribute ram @",bill)
+            }
+        }
+        #endif
     }
     
     @inline(__always)
