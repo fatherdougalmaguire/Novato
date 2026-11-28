@@ -128,6 +128,8 @@ struct executionSnapshot: Sendable, Equatable
     
     let emulatorState: emulatorState
     
+    let currentEmulatorModel: emulatorModel
+    
     let ports: [UInt8]
     
     let orderedZ80Queue: [String]

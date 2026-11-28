@@ -1082,319 +1082,319 @@ final class BUS
     }
     
     @inline(__always)
-    func writePort(portNum : UInt16, portValue : UInt8)
-    {
-        let realPort = Int(portNum & 0x00FF)
-        if underTest
+        func writePort(portNum : UInt16, portValue : UInt8)
         {
-        }
-        else
-        {
-            switch realPort
+            let realPort = Int(portNum & 0x00FF)
+            if underTest
             {
-            case 0x00,0x02: pio.writeData(portNum: UInt8(realPort), portValue: portValue)
-            case 0x01,0x03: pio.writeControl(portNum: UInt8(realPort), portValue: portValue)
-            case 0x04: break // RTC address port
-            case 0x06: break // RTC write port
-            case 0x08:
-                switch currentEmulation
+            }
+            else
+            {
+                switch realPort
                 {
-                    case .IC:
-                        crtc.registers.redBackgroundIntensity = portValue & 0x01        // set global background red intensity to 0 for half or 1 = full
-                        crtc.registers.greenBackgroundIntensity = portValue & 0x02      // set global background green intensity to 0 for half or 1 = full
-                        crtc.registers.blueBackgroundIntensity = portValue & 0x04       // set global background blue intensity to 0 for half or 1 = full
-                        if portValue & 0x40 == 0x40 && colourEnabled
-                        {
-                            colourLatch = true
-                            mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if colour capability is set
-                        }
-                        if portValue & 0x40 == 0x00 && colourEnabled
-                        {
-                            colourLatch = false
-                            mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
-                        }
-                    case .PPC85:
-                        if portValue & 0x40 == 0x40
-                        {
-                            colourLatch = true
-                            mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if colour capability is set
-                            #if DEBUG
-                            if bankSwitchLogging
-                            {
-                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch on")
-                            }
-                            #endif
-                        }
-                        if portValue & 0x40 == 0x00
-                        {
-                            colourLatch = false
-                            switch activePcgBank
-                            {
-                                case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
-                                case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
-                                case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
-                                case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
-                                case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
-                                case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
-                                case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
-                                case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
-                                default: break
-                            }
-                            #if DEBUG
-                            if bankSwitchLogging
-                            {
-                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch off")
-                            }
-                            #endif
-                        }
-                    }
-            case 0x09: break // Colour "Wait off" OUTPUT to port - no idea what this does
-            case 0x0A:
-                switch currentEmulation
-                {
-                    case .IC: break
-                    case .PPC85:
-                    switch portValue & 0x0f   //  Eigth PAK ROM slots of 16K each.  PAK 0-7 is lower 8K and 8-15 is upper 8K of each ROM
+                case 0x00,0x02: pio.writeData(portNum: UInt8(realPort), portValue: portValue)
+                case 0x01,0x03: pio.writeControl(portNum: UInt8(realPort), portValue: portValue)
+                case 0x04: break // RTC address port
+                case 0x06: break // RTC write port
+                case 0x08:
+                    switch currentEmulation
                     {
-                        case 0: mmu.map(readDevice: pak0ROM, writeDevice: pak0ROM, memoryLocation: 0xC000)
-                        case 1: mmu.map(readDevice: pak1ROM, writeDevice: pak1ROM, memoryLocation: 0xC000)
-                        case 2: mmu.map(readDevice: pak2ROM, writeDevice: pak2ROM, memoryLocation: 0xC000)
-                        case 3: mmu.map(readDevice: pak3ROM, writeDevice: pak3ROM, memoryLocation: 0xC000)
-                        case 4: mmu.map(readDevice: pak4ROM, writeDevice: pak4ROM, memoryLocation: 0xC000)
-                        case 5: mmu.map(readDevice: pak5ROM, writeDevice: pak5ROM, memoryLocation: 0xC000)
-                        case 6: mmu.map(readDevice: pak6ROM, writeDevice: pak6ROM, memoryLocation: 0xC000)
-                        case 7: mmu.map(readDevice: pak7ROM, writeDevice: pak7ROM, memoryLocation: 0xC000)
-                        case 8: mmu.map(readDevice: pak8ROM, writeDevice: pak8ROM, memoryLocation: 0xC000)
-                        case 9: mmu.map(readDevice: pak9ROM, writeDevice: pak9ROM, memoryLocation: 0xC000)
-                        case 10: mmu.map(readDevice: pak10ROM, writeDevice: pak10ROM, memoryLocation: 0xC000)
-                        case 11: mmu.map(readDevice: pak11ROM, writeDevice: pak11ROM, memoryLocation: 0xC000)
-                        case 12: mmu.map(readDevice: pak12ROM, writeDevice: pak12ROM, memoryLocation: 0xC000)
-                        case 13: mmu.map(readDevice: pak13ROM, writeDevice: pak13ROM, memoryLocation: 0xC000)
-                        case 14: mmu.map(readDevice: pak14ROM, writeDevice: pak14ROM, memoryLocation: 0xC000)
-                        case 15: mmu.map(readDevice: pak15ROM, writeDevice: pak15ROM, memoryLocation: 0xC000)
-                        default: break
-                    }
-                }
-            case 0x0B:
-                switch currentEmulation
-                {
-                    case .IC:
-                        if portValue & 0x01 == 0x01
-                        {
-                            crtc.romReadLatch = true
-                            mmu.map(readDevice: fontROM, writeDevice: nil, memoryLocation: 0xF000)     // swap in font rom to 0xf000 for reading whilst still allowing writing to video ram/attribute ram/pcg ram
-                        }
-                        if portValue & 0x01 == 0x00
-                        {
-                            crtc.romReadLatch = false
-                            if colourLatch
+                        case .IC:
+                            crtc.registers.redBackgroundIntensity = portValue & 0x01        // set global background red intensity to 0 for half or 1 = full
+                            crtc.registers.greenBackgroundIntensity = portValue & 0x02      // set global background green intensity to 0 for half or 1 = full
+                            crtc.registers.blueBackgroundIntensity = portValue & 0x04       // set global background blue intensity to 0 for half or 1 = full
+                            if portValue & 0x40 == 0x40 && colourEnabled
                             {
-                                mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram at 0xf800
-                                mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)    // swap in video ram at 0xf000
+                                colourLatch = true
+                                mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if colour capability is set
                             }
-                            else
+                            if portValue & 0x40 == 0x00 && colourEnabled
                             {
-                                mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)      // swap base PCG RAM block back in at 0xf800
-                                mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)    // swap video ram back in at 0xf000
+                                colourLatch = false
+                                mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
                             }
-                        }
-                    case .PPC85:
-                        if portValue & 0x01 == 0x01
-                        {
-                            crtc.romReadLatch = true
-                            mmu.map(readDevice: fontROM, writeDevice: nil, memoryLocation: 0xF000)     // swap in font rom to 0xf000 for reading whilst still allowing writing to video ram/attribute ram/pcg ram
-                            #if DEBUG
-                            if bankSwitchLogging
+                        case .PPC85:
+                            if portValue & 0x40 == 0x40
                             {
-                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch on - swap FONT ROM in")
-                            }
-                            #endif
-                        }
-                        if portValue & 0x01 == 0x00
-                        {
-                            crtc.romReadLatch = false
-                            if attributeLatch && colourLatch
-                            {
-                                mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)     // swap attribute ram back into 0xF000 if previously enabled
-                                mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)          // swap in colour ram if color ram latch is on
+                                colourLatch = true
+                                mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if colour capability is set
                                 #if DEBUG
                                 if bankSwitchLogging
                                 {
-                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and colour in")
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch on")
                                 }
                                 #endif
                             }
-                            else if attributeLatch && !colourLatch
+                            if portValue & 0x40 == 0x00
                             {
-                                mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)  // swap attribute ram back into 0xF000 if previously enabled
-                                switch activePcgBank // swap pcg ram bank back into 0xf800 if color ram latch is off
-                                {
-                                case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
-                                case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
-                                case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
-                                case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
-                                case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
-                                case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
-                                case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
-                                case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
-                                default: break
-                                }
-                                #if DEBUG
-                                if bankSwitchLogging
-                                {
-                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and pcg in")
-                                }
-                                #endif
-                            }
-                            else if !attributeLatch && colourLatch
-                            {
-                                mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)  // swap video ram back into 0xF000 if previously enabled
-                                mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if color ram latch is on
-                                #if DEBUG
-                                if bankSwitchLogging
-                                {
-                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and colour in")
-                                }
-                                #endif
-                            }
-                            else
-                            {
-                                mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)  // swap video ram back into 0xF000 if previously enabled
+                                colourLatch = false
                                 switch activePcgBank
                                 {
-                                case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
-                                case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
-                                case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
-                                case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
-                                case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
-                                case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
-                                case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
-                                case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
-                                default: break
+                                    case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
+                                    case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
+                                    case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
+                                    case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
+                                    case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
+                                    case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
+                                    case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
+                                    case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
+                                    default: break
                                 }
                                 #if DEBUG
                                 if bankSwitchLogging
                                 {
-                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and pcg in")
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Colour Latch off")
                                 }
                                 #endif
                             }
                         }
-                }
-            case 0x0D:
-                let tempPort = ports.readPort(portNum: 0x0C)
-                crtc.writeRegister(RegNum: tempPort, RegValue: portValue)
-            case 0x1C:
-                if currentEmulation == .PPC85
-                {
-                    if portValue & 0x80 == 0x80  // bit 7 is the Video Memory Latch (VML).  Used to select attribute RAM at 0xf000 and which pcg bank lives at 0xf800
+                case 0x09: break // Colour "Wait off" OUTPUT to port - no idea what this does
+                case 0x0A:
+                    switch currentEmulation
                     {
-                        // bits 0-3 PCG RAM bank select ( only bits 0-2 used for standard 16K PCG RAM )
-                        let pcgSelect = portValue & 0x0F
-                        #if DEBUG
-                        if bankSwitchLogging
+                        case .IC: break
+                        case .PPC85:
+                        switch portValue & 0x0f   //  Eigth PAK ROM slots of 16K each.  PAK 0-7 is lower 8K and 8-15 is upper 8K of each ROM
                         {
-                            print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set active pcg bank - VML")
-                        }
-                        #endif
-                        switch pcgSelect
-                        {
-                            case 0:
-                                mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
-                                activePcgBank = 0
-                            case 1:
-                                mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
-                                activePcgBank = 1
-                            case 2:
-                                mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
-                                activePcgBank = 2
-                            case 3:
-                                mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
-                                activePcgBank = 3
-                            case 4:
-                                mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
-                                activePcgBank = 4
-                            case 5:
-                                mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
-                                activePcgBank = 5
-                            case 6:
-                                mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
-                                activePcgBank = 6
-                            case 7:
-                                mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
-                                activePcgBank = 7
+                            case 0: mmu.map(readDevice: pak0ROM, writeDevice: pak0ROM, memoryLocation: 0xC000)
+                            case 1: mmu.map(readDevice: pak1ROM, writeDevice: pak1ROM, memoryLocation: 0xC000)
+                            case 2: mmu.map(readDevice: pak2ROM, writeDevice: pak2ROM, memoryLocation: 0xC000)
+                            case 3: mmu.map(readDevice: pak3ROM, writeDevice: pak3ROM, memoryLocation: 0xC000)
+                            case 4: mmu.map(readDevice: pak4ROM, writeDevice: pak4ROM, memoryLocation: 0xC000)
+                            case 5: mmu.map(readDevice: pak5ROM, writeDevice: pak5ROM, memoryLocation: 0xC000)
+                            case 6: mmu.map(readDevice: pak6ROM, writeDevice: pak6ROM, memoryLocation: 0xC000)
+                            case 7: mmu.map(readDevice: pak7ROM, writeDevice: pak7ROM, memoryLocation: 0xC000)
+                            case 8: mmu.map(readDevice: pak8ROM, writeDevice: pak8ROM, memoryLocation: 0xC000)
+                            case 9: mmu.map(readDevice: pak9ROM, writeDevice: pak9ROM, memoryLocation: 0xC000)
+                            case 10: mmu.map(readDevice: pak10ROM, writeDevice: pak10ROM, memoryLocation: 0xC000)
+                            case 11: mmu.map(readDevice: pak11ROM, writeDevice: pak11ROM, memoryLocation: 0xC000)
+                            case 12: mmu.map(readDevice: pak12ROM, writeDevice: pak12ROM, memoryLocation: 0xC000)
+                            case 13: mmu.map(readDevice: pak13ROM, writeDevice: pak13ROM, memoryLocation: 0xC000)
+                            case 14: mmu.map(readDevice: pak14ROM, writeDevice: pak14ROM, memoryLocation: 0xC000)
+                            case 15: mmu.map(readDevice: pak15ROM, writeDevice: pak15ROM, memoryLocation: 0xC000)
                             default: break
                         }
-                        // bit 4 Attribute RAM select - makes attribute RAM appear from F000h to F7FFh
-                        if portValue & 0x10 == 0x10
+                    }
+                case 0x0B:
+                    switch currentEmulation
+                    {
+                        case .IC:
+                            if portValue & 0x01 == 0x01
+                            {
+                                crtc.romReadLatch = true
+                                mmu.map(readDevice: fontROM, writeDevice: nil, memoryLocation: 0xF000)     // swap in font rom to 0xf000 for reading whilst still allowing writing to video ram/attribute ram/pcg ram
+                            }
+                            if portValue & 0x01 == 0x00
+                            {
+                                crtc.romReadLatch = false
+                                if colourLatch
+                                {
+                                    mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram at 0xf800
+                                    mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)    // swap in video ram at 0xf000
+                                }
+                                else
+                                {
+                                    mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)      // swap base PCG RAM block back in at 0xf800
+                                    mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)    // swap video ram back in at 0xf000
+                                }
+                            }
+                        case .PPC85:
+                            if portValue & 0x01 == 0x01
+                            {
+                                crtc.romReadLatch = true
+                                mmu.map(readDevice: fontROM, writeDevice: nil, memoryLocation: 0xF000)     // swap in font rom to 0xf000 for reading whilst still allowing writing to video ram/attribute ram/pcg ram
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch on - swap FONT ROM in")
+                                }
+                                #endif
+                            }
+                            if portValue & 0x01 == 0x00
+                            {
+                                crtc.romReadLatch = false
+                                if attributeLatch && colourLatch
+                                {
+                                    mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)     // swap attribute ram back into 0xF000 if previously enabled
+                                    mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)          // swap in colour ram if color ram latch is on
+                                    #if DEBUG
+                                    if bankSwitchLogging
+                                    {
+                                        print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and colour in")
+                                    }
+                                    #endif
+                                }
+                                else if attributeLatch && !colourLatch
+                                {
+                                    mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)  // swap attribute ram back into 0xF000 if previously enabled
+                                    switch activePcgBank // swap pcg ram bank back into 0xf800 if color ram latch is off
+                                    {
+                                    case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
+                                    case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
+                                    case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
+                                    case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
+                                    case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
+                                    case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
+                                    case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
+                                    case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
+                                    default: break
+                                    }
+                                    #if DEBUG
+                                    if bankSwitchLogging
+                                    {
+                                        print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap attribute and pcg in")
+                                    }
+                                    #endif
+                                }
+                                else if !attributeLatch && colourLatch
+                                {
+                                    mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)  // swap video ram back into 0xF000 if previously enabled
+                                    mmu.map(readDevice: colourRAM, writeDevice: colourRAM, memoryLocation: 0xF800)  // swap in colour ram if color ram latch is on
+                                    #if DEBUG
+                                    if bankSwitchLogging
+                                    {
+                                        print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and colour in")
+                                    }
+                                    #endif
+                                }
+                                else
+                                {
+                                    mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)  // swap video ram back into 0xF000 if previously enabled
+                                    switch activePcgBank
+                                    {
+                                    case 0: mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
+                                    case 1: mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
+                                    case 2: mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
+                                    case 3: mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
+                                    case 4: mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
+                                    case 5: mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
+                                    case 6: mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
+                                    case 7: mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
+                                    default: break
+                                    }
+                                    #if DEBUG
+                                    if bankSwitchLogging
+                                    {
+                                        print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|ROM Read Latch off - swap video and pcg in")
+                                    }
+                                    #endif
+                                }
+                            }
+                    }
+                case 0x0D:
+                    let tempPort = ports.readPort(portNum: 0x0C)
+                    crtc.writeRegister(RegNum: tempPort, RegValue: portValue)
+                case 0x1C:
+                    if currentEmulation == .PPC85
+                    {
+                        if portValue & 0x80 == 0x80  // bit 7 is the Video Memory Latch (VML).  Used to select attribute RAM at 0xf000 and which pcg bank lives at 0xf800
                         {
-                            attributeLatch = true
-                            mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)
+                            // bits 0-3 PCG RAM bank select ( only bits 0-2 used for standard 16K PCG RAM )
+                            let pcgSelect = portValue & 0x0F
                             #if DEBUG
                             if bankSwitchLogging
                             {
-                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set attribute RAM - VML")
+                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set active pcg bank - VML")
                             }
                             #endif
-                        }
-                        if portValue & 0x10 == 0x00
-                        {
-                            attributeLatch = false
-                            mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)
-                            #if DEBUG
-                            if bankSwitchLogging
+                            switch pcgSelect
                             {
-                                print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Reset attribute RAM - VML")
+                                case 0:
+                                    mmu.map(readDevice: pcg0RAM, writeDevice: pcg0RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 0
+                                case 1:
+                                    mmu.map(readDevice: pcg1RAM, writeDevice: pcg1RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 1
+                                case 2:
+                                    mmu.map(readDevice: pcg2RAM, writeDevice: pcg2RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 2
+                                case 3:
+                                    mmu.map(readDevice: pcg3RAM, writeDevice: pcg3RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 3
+                                case 4:
+                                    mmu.map(readDevice: pcg4RAM, writeDevice: pcg4RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 4
+                                case 5:
+                                    mmu.map(readDevice: pcg5RAM, writeDevice: pcg5RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 5
+                                case 6:
+                                    mmu.map(readDevice: pcg6RAM, writeDevice: pcg6RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 6
+                                case 7:
+                                    mmu.map(readDevice: pcg7RAM, writeDevice: pcg7RAM, memoryLocation: 0xF800)
+                                    activePcgBank = 7
+                                default: break
                             }
-                            #endif
+                            // bit 4 Attribute RAM select - makes attribute RAM appear from F000h to F7FFh
+                            if portValue & 0x10 == 0x10
+                            {
+                                attributeLatch = true
+                                mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Set attribute RAM - VML")
+                                }
+                                #endif
+                            }
+                            if portValue & 0x10 == 0x00
+                            {
+                                attributeLatch = false
+                                mmu.map(readDevice: videoRAM, writeDevice: videoRAM, memoryLocation: 0xF000)
+                                #if DEBUG
+                                if bankSwitchLogging
+                                {
+                                    print("PC-",String(format: "%04X",PC),"|Port-",String(format: "%02X",realPort),"|Port value-",String(format: "%02X",portValue),"|Colourlatch-",colourLatch,"|Attribute latch-",attributeLatch,"|Pcg bank",activePcgBank,"|Reset attribute RAM - VML")
+                                }
+                                #endif
+                            }
+                        }
+                        if portValue & 0x20 == 0x20
+                        {
+                            // swap in upper half of BASIC A ROM at 0x8000 for PC85 Premium
+                            mmu.map(readDevice: basicAUpperROM, writeDevice: basicAUpperROM, memoryLocation: 0x8000)
+                        }
+                        if portValue & 0x20 == 0x00
+                        {
+                            // swap in lower half of BASIC A ROM at 0x8000 and all of BASIC B ROM at 0xA000 for PC85 Premium
+                            mmu.map(readDevice: basicALowerROM, writeDevice: basicALowerROM, memoryLocation: 0x8000)
+                            mmu.map(readDevice: basicBROM, writeDevice: basicBROM, memoryLocation: 0xA000)
                         }
                     }
-                    if portValue & 0x20 == 0x20
-                    {
-                        // swap in upper half of BASIC A ROM at 0x8000 for PC85 Premium
-                        mmu.map(readDevice: basicAUpperROM, writeDevice: basicAUpperROM, memoryLocation: 0x8000)
-                    }
-                    if portValue & 0x20 == 0x00
-                    {
-                        // swap in lower half of BASIC A ROM at 0x8000 and all of BASIC B ROM at 0xA000 for PC85 Premium
-                        mmu.map(readDevice: basicALowerROM, writeDevice: basicALowerROM, memoryLocation: 0x8000)
-                        mmu.map(readDevice: basicBROM, writeDevice: basicBROM, memoryLocation: 0xA000)
-                    }
+                case 0x48: break
+                    // Disk controller select/side/DD latch bit assignments (write only)
+                    // bit 0 LSB of drive address
+                    // bit 1 MSB of drive address
+                    // bit 2 Side select (0=side 0, 1=side 1)
+                    // bit 3 DD select (0 = single density)
+                    // bit 7 Controller TRANSFER status bit - gives INTRQ or DRQ.
+                case 0x50: break
+                    // 128k bank switching.  All bits are set to zero upon power up or RESET.
+                    // Bit 5 ROM Select.
+                    // When low, ROM 2 (IC 2) is enabled from C000h to FFFFh, if bit 2 is also low. When high, ROM 3 (IC 1) is enabled from C000h to FFFFh, if bit 2 is also low.
+                    // Bit 4 VDU Address.
+                    // When low, the VDU RAM is enabled from F000h through to FFFFh. When high, it is enabled from 8000h through to 8FFFh.
+                    // Bit 3 VDU Enable.
+                    // VDU RAM is disabled. When low, the VDU RAM is enabled. When high, the VDU RAM is disabled.
+                    // Bit 2 ROM Enable.
+                    // When low, ROM 1 (IC 3) is enabled from 8000h to BFFFh, and either ROM 2 or ROM 3 is enabled from C000 to FFFFh depending upon the state of bit 5. When high, no ROMs appear in the memory map.
+                    // Bit 1,0 RAM Select.
+                    // These two bits select which 32k bank of RAM appears from 0000h to 7FFFh. Which banks are enabled depends upon the state of bit 2. The possible combinations are shown below.
+                    // Map port Value Selected Bank
+                    // Bit 1     Bit 0       Bit 2 low   Bit 2 high
+                    // 0         0 Bank      0 upper     Bank 0 lower
+                    // 0         1 Bank      1 upper     Bank 1 lower
+                    // 1         0 Bank      0 lower     Bank 0 higher*
+                    // 1         1 Bank      1 lower     Bank 1 higher
+                    // * _ this bank of RAM also appears from 8000h-FFFFh in this instance.
+                    // Notes.
+                    // 1. VDU RAM has precedence over both ROM and main system RAM. That is, VDU RAM will always appear in the desired location if enabled.
+                    // 2. When the ROMs are disabled, bank 0 upper appears from 8000h to FFFFh.
+                default: break // other ports go here
                 }
-            case 0x48: break
-                // Disk controller select/side/DD latch bit assignments (write only)
-                // bit 0 LSB of drive address
-                // bit 1 MSB of drive address
-                // bit 2 Side select (0=side 0, 1=side 1)
-                // bit 3 DD select (0 = single density)
-                // bit 7 Controller TRANSFER status bit - gives INTRQ or DRQ.
-            case 0x50: break
-                // 128k bank switching.  All bits are set to zero upon power up or RESET.
-                // Bit 5 ROM Select.
-                // When low, ROM 2 (IC 2) is enabled from C000h to FFFFh, if bit 2 is also low. When high, ROM 3 (IC 1) is enabled from C000h to FFFFh, if bit 2 is also low.
-                // Bit 4 VDU Address.
-                // When low, the VDU RAM is enabled from F000h through to FFFFh. When high, it is enabled from 8000h through to 8FFFh.
-                // Bit 3 VDU Enable.
-                // VDU RAM is disabled. When low, the VDU RAM is enabled. When high, the VDU RAM is disabled.
-                // Bit 2 ROM Enable.
-                // When low, ROM 1 (IC 3) is enabled from 8000h to BFFFh, and either ROM 2 or ROM 3 is enabled from C000 to FFFFh depending upon the state of bit 5. When high, no ROMs appear in the memory map.
-                // Bit 1,0 RAM Select.
-                // These two bits select which 32k bank of RAM appears from 0000h to 7FFFh. Which banks are enabled depends upon the state of bit 2. The possible combinations are shown below.
-                // Map port Value Selected Bank
-                // Bit 1     Bit 0       Bit 2 low   Bit 2 high
-                // 0         0 Bank      0 upper     Bank 0 lower
-                // 0         1 Bank      1 upper     Bank 1 lower
-                // 1         0 Bank      0 lower     Bank 0 higher*
-                // 1         1 Bank      1 lower     Bank 1 higher
-                // * _ this bank of RAM also appears from 8000h-FFFFh in this instance.
-                // Notes.
-                // 1. VDU RAM has precedence over both ROM and main system RAM. That is, VDU RAM will always appear in the desired location if enabled.
-                // 2. When the ROMs are disabled, bank 0 upper appears from 8000h to FFFFh.
-            default: break // other ports go here
             }
+            ports.writePort(portNum : realPort, portValue : portValue)
         }
-        ports.writePort(portNum : realPort, portValue : portValue)
-    }
     
     @inline(__always)
     func readPort(portNum : UInt16) -> UInt8

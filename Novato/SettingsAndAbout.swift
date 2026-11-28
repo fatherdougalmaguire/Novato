@@ -293,6 +293,7 @@ struct windowsView: View
     @AppStorage("breakpointWindowVisible") private var breakpointWindowVisible: Bool = true
     @AppStorage("memoryInspectorWindowVisible") private var memoryInspectorWindowVisible: Bool = true
     @AppStorage("videoMemoryInspectorWindowVisible") private var videoMemoryInspectorWindowVisible: Bool = true
+    @AppStorage("pcgInspectorWindowVisible") private var pcgInspectorWindowVisible: Bool = true
     
     var body: some View
     {
@@ -304,6 +305,7 @@ struct windowsView: View
             Toggle("Show breakpoint window", isOn: $breakpointWindowVisible)
             Toggle("Show memory inspector window", isOn: $memoryInspectorWindowVisible)
             Toggle("Show video memory inspector window", isOn: $videoMemoryInspectorWindowVisible)
+            Toggle("Show PCG inspector window", isOn: $pcgInspectorWindowVisible)
         }
         .formStyle(.grouped)
     }

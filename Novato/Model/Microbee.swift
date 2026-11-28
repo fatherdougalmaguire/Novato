@@ -17931,6 +17931,7 @@ actor microbee
             executionSnapshot: executionSnapshot(
                 totalTStates: totalTStates,
                 emulatorState: emulatorState,
+                currentEmulatorModel: currentEmulation,
                 ports: bus.ports.returnPorts(),
                 orderedZ80Queue: sortZ80Queue(),
                 breakpointQueue: sortBreakpointQueue(),

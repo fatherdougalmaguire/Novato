@@ -53,6 +53,11 @@ struct NovatoApp: App
         {
             videoMemoryInspectorView().environment(vm)
         }
+        Window("PCG Inspector", id: "pcgInspectorWindow")
+        {
+            pcgInspectorView().environment(vm)
+        }
+        
         Settings
         {
             SettingsView().environment(vm)

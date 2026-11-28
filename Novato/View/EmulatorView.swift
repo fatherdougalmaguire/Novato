@@ -79,6 +79,7 @@ struct emulatorView: View
     @AppStorage("breakpointWindowVisible") private var breakpointWindowVisible: Bool = true
     @AppStorage("memoryInspectorWindowVisible") private var  memoryInspectorWindowVisible: Bool = true
     @AppStorage("videoMemoryInspectorWindowVisible") private var videoMemoryInspectorWindowVisible: Bool = true
+    @AppStorage("pcgInspectorWindowVisible") private var pcgInspectorWindowVisible: Bool = true
     @AppStorage("speedSelection") private var speedSelection: Double = 1.0
     
     let startDate = Date()
@@ -474,6 +475,7 @@ struct emulatorView: View
                 if breakpointWindowVisible { openWindow(id: "breakpointsWindow") }
                 if memoryInspectorWindowVisible { openWindow(id: "memoryInspectorWindow") }
                 if videoMemoryInspectorWindowVisible { openWindow(id: "videoMemoryInspectorWindow") }
+                if pcgInspectorWindowVisible { openWindow(id: "pcgInspectorWindow") }
                 focusWindow(withId: "emulatorWindow")
                 _ = Task
                 {
