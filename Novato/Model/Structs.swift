@@ -1,5 +1,20 @@
 import Foundation
 
+enum romTypes
+{
+  case basic, pak, font, telcom
+}
+
+struct romSlot
+{
+    let label: String
+    let type: romTypes
+    let hash: String
+    let bundled: Bool
+    let required: Bool
+    let romPath: String
+}
+
 enum emulatorModel: String, CaseIterable, Identifiable
 {
     case IC,
@@ -19,6 +34,27 @@ enum emulatorModel: String, CaseIterable, Identifiable
             case .PPC85: return "PC85 Premium"
          //   case .SBC:   return "128K Small Business Computer Premium"
          //   case .FP:    return "FreeBee Pixel"
+        }
+    }
+    
+    var romSlots: [romSlot]
+    {
+        switch self
+        {
+            case .IC:    return [ romSlot(label:"Basic 5.22e", type: .basic, hash: "d0308c40be2cb183d17987609faf459384f871d6946288763e7853d449352b67", bundled: true, required: true, romPath: ""),      // basic_5.22e.rom (Bundled with emulator)
+                                  romSlot(label:"PAK slot", type: .pak, hash: "cbf2d0c56f53e98b69c96c5a8e116eead38bc27fb1f5b0d7befcc2255cf13920", bundled: false, required: false, romPath: ""),         // wordbee_1.2.rom
+                                  romSlot(label:"FONT ROM", type: .font, hash: "21cd6f6159d625e3bf11bcf82449ba6d7c3cfeecb716dd4883a433ae21a2b890", bundled: true, required: true, romPath: ""),          // charrom.bin (Bundled with emulator)
+                                  romSlot(label:"TELCOM ROM", type: .telcom, hash: "dafe44a4f2378adcc142225d0f7a4d0eb88297a2696ad65749be631c11869e25", bundled: false, required: true, romPath: "") ]    // telcom_1.2.rom
+            case .PPC85: return [ romSlot(label:"Basic 5.29e A", type: .basic, hash: "dcccccc639e5c8da3a2828bc61c17a4600ed3beeecd602ec0fec3cfe1352d761", bundled: false, required: true, romPath: ""),   // premium_pc85_a.rom
+                                  romSlot(label:"Basic 5.29e B", type: .basic, hash: "55560374d5952bc91cf5e33b5ec1416e126cf413343061aa45358a7312e2a6c8", bundled: false, required: true, romPath: ""),   // premium_pc85_b.rom
+                                  romSlot(label:"PAK slot A", type: .pak, hash: "cc001ae6c95230f0efe6824e3de0fe4a20ff5dd90ce002e1a5df8266291067e3", bundled: false, required: false, romPath: ""),       // premium_pc85_c.rom
+                                  romSlot(label:"PAK slot B", type: .pak, hash: "aabf7bd0e36e58e460ab5fbaf9d2f79897b7b6718980cb9a5db30205e95d1fcb", bundled: false, required: false, romPath: ""),       // premium_pc85_e.rom
+                                  romSlot(label:"PAK slot C", type: .pak, hash: "557d5ebde8e091c008b336beff926eccd10c10323a1d25f0cabce3755b74b2ff", bundled: false, required: false, romPath: ""),       // premium_pc85_f.rom
+                                  romSlot(label:"PAK slot D", type: .pak, hash: "0e49601b34fee5ed284547e9dfdb42b695c28493b5bee6a077055329f5156d12", bundled: false, required: false, romPath: ""),       // premium_pc85_g.rom
+                                  romSlot(label:"PAK slot E", type: .pak, hash: "96831b1c0cebe97e8a67cc84f305886e19b1151834fed2e6aeff36b4be8fb1dd", bundled: false, required: false, romPath: ""),       // premium_pc85_h.rom
+                                  romSlot(label:"PAK slot F", type: .pak, hash: "4dc776293ab1bf06ab7ac5357fca16746180c85751fb92fe376f49705f9fa539", bundled: false, required: false, romPath: ""),       // premium_pc85_i.rom
+                                  romSlot(label:"FONT ROM", type: .font, hash: "21cd6f6159d625e3bf11bcf82449ba6d7c3cfeecb716dd4883a433ae21a2b890", bundled: true, required: true, romPath: ""),          // charrom.bin (Bundled with emulator)
+                                  romSlot(label:"TELCOM ROM", type: .telcom, hash: "8e49689bba38a9005583ae796a8973bc9719d80ec6e01f0a89a1b465b0943fbc", bundled: false, required: false, romPath: "") ]   // premium_pc85_d.rom
         }
     }
 }

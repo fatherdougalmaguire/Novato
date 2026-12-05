@@ -1212,6 +1212,7 @@ final class BUS
                             }
                             if portValue & 0x01 == 0x00
                             {
+                                crtc.romReadLatch = false
                                 if attributeLatch && colourLatch
                                 {
                                     mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)     // swap attribute ram back into 0xF000 if previously enabled
