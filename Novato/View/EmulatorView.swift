@@ -70,9 +70,9 @@ struct emulatorView: View
     @Environment(\.openWindow) var openWindow
     
     @AppStorage("scalingSelection") private var charScale: Double = 2.0 // Scale for visibility on 27" screen ( 2560 x 1440 )
-    @AppStorage("aspectSelection") private var charAspect: Double = 4/3  // Correction for CRT aspect ratio
-    @AppStorage("bootModeSelection") private var bootModeSelection = "MicroWorld Basic 5.22e"
-    @AppStorage("autoStartSelection") private var autoStartSelection: Bool = false
+    @AppStorage("aspectSelection") private var charAspect: Double = 2  // Correction for CRT aspect ratio
+    //@AppStorage("bootModeSelection") private var bootModeSelection = "MicroWorld Basic 5.22e"
+    //@AppStorage("autoStartSelection") private var autoStartSelection: Bool = false
     @AppStorage("registerWindowVisible") private var registerWindowVisible: Bool = true
     @AppStorage("portWindowVisible") private var portWindowVisible: Bool = true
     @AppStorage("memoryWindowVisible") private var memoryWindowVisible: Bool = true
@@ -396,6 +396,16 @@ struct emulatorView: View
                                 }
                             }
                             .labelStyle(.titleAndIcon)
+                            Button("", systemImage: "forward.fill")
+                            {
+                                // vm.blockExecute = true
+                                Task
+                                {
+                                    await vm.executeBlock()
+                                }
+                            }
+                            .labelStyle(.titleAndIcon)
+                            Spacer()
                             Button("Paste",systemImage: "sparkle.text.clipboard")
                             {
                                 Task

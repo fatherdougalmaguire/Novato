@@ -190,4 +190,10 @@ final class emulatorViewModel
     {
         await cpu.requestNMIInterrupt()
     }
+    
+    func executeBlock() async
+    
+    {
+        await cpu.executeBlock()
+    }
 }

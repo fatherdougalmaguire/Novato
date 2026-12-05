@@ -79,7 +79,7 @@ struct SettingsView: View
                 .tabItem { Label("Keyboard", systemImage: "gear") }
                 .tag("general")
         }
-        .frame(width: 450, height: 250)
+        .frame(width: 450,height: 320)
     }
 }
 
@@ -123,6 +123,7 @@ struct cpuSettingsView: View
     @AppStorage("speedSelection") private var speedSelection: Double = 1.0
     @AppStorage("quickLoadAddress") private var quickLoadAddress: String = "0900"
     @AppStorage("quickLoadExecuteAddress") private var quickLoadExecuteAddress: String = "0900"
+    @AppStorage("executionStep") private var executionStep: String = "50"
     @Environment(emulatorViewModel.self) private var vm
     
     var body: some View
@@ -192,6 +193,28 @@ struct cpuSettingsView: View
                                 }
                             }
             }
+            LabeledContent("Execution Step")
+            {
+                TextField("",text: $executionStep)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 80)
+                    .monospaced()
+                    .onChange(of: executionStep)
+                {
+                    _, newValue in
+                    
+                    let filtered = String(
+                        newValue
+                            .filter { $0.isASCII && $0.isNumber }   // digits 0-9 only
+                                    .prefix(3)                              // 100 is the longest valid entry
+                    )
+                    
+                    if filtered != newValue
+                    {
+                        executionStep = filtered
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
     }
@@ -211,6 +234,7 @@ struct modelSettingsView: View
                 { m in Text(m.displayName).tag(m) }
             }
             .pickerStyle(.menu)
+            
         }
         .padding(30)
         .formStyle(.grouped)

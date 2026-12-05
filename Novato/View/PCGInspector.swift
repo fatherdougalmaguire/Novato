@@ -10,11 +10,11 @@ struct pcgInspectorView: View
     var offColour = Color.black
     var backColour = Color.white
     private let glyphWidth = 8, glyphHeight = 16, glyphCount = 128, gap: CGFloat = 2
-    @State private var pcgSelection = "PCG Bank 0"
+    @State private var pcgSelection = ""
   
     let pcgMemoryOptions : [emulatorModel: [String]] =
         [
-            .IC: ["PCG Bank 0"],
+            .IC: ["PCG RAM"],
             .PPC85: ["PCG Bank 0", "PCG Bank 1","PCG Bank 2","PCG Bank 3","PCG Bank 4","PCG Bank 5","PCG Bank 6","PCG Bank 7"]
         ]
     
@@ -22,11 +22,18 @@ struct pcgInspectorView: View
     {
         if let snapshot = vm.snapshot
         {
-            let options = pcgMemoryOptions[snapshot.executionSnapshot.currentEmulatorModel] ?? []
+            let model = snapshot.executionSnapshot.currentEmulatorModel
+            
+            let options = pcgMemoryOptions[model] ?? []
+
+           let safeSelection = Binding<String>(
+               get: { options.contains(pcgSelection) ? pcgSelection : (options.first ?? "") },
+               set: { pcgSelection = $0 }
+           )
             
             Spacer()
             
-            Picker("Video Memory", selection: $pcgSelection)
+            Picker("Video Memory", selection: safeSelection)
             {
                 ForEach(options, id: \.self) { Text($0) }
             }

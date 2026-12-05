@@ -122,7 +122,6 @@ struct videoMemoryInspectorView: View
                                 if page >= 0x400
                                 {
                                     page = page - 0x400
-                                    print(page)
                                 }
                             }
                             else
@@ -130,7 +129,6 @@ struct videoMemoryInspectorView: View
                                 if page > 0x00
                                 {
                                     page = page - 0x400
-                                    print(page)
                                 }
                             }
                         }
@@ -152,7 +150,6 @@ struct videoMemoryInspectorView: View
                                 if page < 0xC00
                                 {
                                     page = page + 0x400
-                                    print(page)
                                 }
                             }
                             else
@@ -160,7 +157,6 @@ struct videoMemoryInspectorView: View
                                 if page < 0x400
                                 {
                                     page = page + 0x400
-                                    print(page)
                                 }
                             }
                         }

@@ -1212,7 +1212,6 @@ final class BUS
                             }
                             if portValue & 0x01 == 0x00
                             {
-                                crtc.romReadLatch = false
                                 if attributeLatch && colourLatch
                                 {
                                     mmu.map(readDevice: attributeRAM, writeDevice: attributeRAM, memoryLocation: 0xF000)     // swap attribute ram back into 0xF000 if previously enabled
@@ -1509,23 +1508,23 @@ final class BUS
     func writeByte(address: UInt16, value: UInt8)
     {
         mmu.writeByte(address: address, value: value)
-        #if DEBUG
-        if memoryAccessLogging
-        {
-            if (0xf800...0xffff).contains(address)
-            {
-                let bob = String(format: "0x%02x",value)
-                let bill = String(format: "0x%04x", address)
-                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to colour/pcg ram @",bill)
-            }
-            if (0xf000...0xf7ff).contains(address)
-            {
-                let bob = String(format: "0x%02x", value)
-                let bill = String(format: "0x%04x", address)
-                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to video/attribute ram @",bill)
-            }
-        }
-        #endif
+//        #if DEBUG
+//        if memoryAccessLogging
+//        {
+//            if (0xf800...0xffff).contains(address)
+//            {
+//                let bob = String(format: "0x%02x",value)
+//                let bill = String(format: "0x%04x", address)
+//                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to colour/pcg ram @",bill)
+//            }
+//            if (0xf000...0xf7ff).contains(address)
+//            {
+//                let bob = String(format: "0x%02x", value)
+//                let bill = String(format: "0x%04x", address)
+//                print("PC-",String(format: "%04X",PC),"ROM READ latch - ",crtc.romReadLatch,"|Colourlatch -",colourLatch,"|Attribute latch -",attributeLatch,"|Pcg bank",activePcgBank,"|Writing ",bob," to video/attribute ram @",bill)
+//            }
+//        }
+//        #endif
     }
     
     @inline(__always)

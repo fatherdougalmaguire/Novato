@@ -334,7 +334,7 @@
 				CODE_SIGN_ENTITLEMENTS = novato/novato.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 5VUXP3WKH8;
 				ENABLE_APP_SANDBOX = YES;
@@ -367,13 +367,19 @@
 				CODE_SIGN_ENTITLEMENTS = novato/novato.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 5VUXP3WKH8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
+				"EXCLUDED_SOURCE_FILE_NAMES[arch=*]" = (
+					"ROMS/premium_pc85*",
+					ROMS/edasm.rom,
+					ROMS/telcom_1.2.rom,
+					ROMS/wordbee_1.2.rom,
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Novato;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.simulation-games";

@@ -568,6 +568,9 @@ actor microbee
     let keyboard: MicrobeeKeyboard
     let bus : BUS
     
+    private var blockExecution = false
+    private var blockExecutionCount = 50
+    
     private var leftShiftDown = false
     private var rightShiftDown = false
     private var capsLockActive = false
@@ -1145,8 +1148,6 @@ actor microbee
         
         eiDelayCounter = 0
         
-        // preserveEI = 0
-        
         totalTStates = 0
         
         emulatorState = .stopped
@@ -1163,6 +1164,9 @@ actor microbee
         rightShiftDown = false
         leftShiftDown = false
         capsLockActive = false
+        
+        blockExecution = false
+        blockExecutionCount = Int(UserDefaults.standard.string(forKey: "executionStep") ?? "") ?? 50
         
         keyboardType = UserDefaults.standard.bool(forKey: "emulatedKeyboard") ? .emulated : .natural
                 
@@ -1310,6 +1314,14 @@ actor microbee
         snapshotContinuation.yield(snapshot)
     
     }
+    
+    func executeBlock()
+    
+    {
+        blockExecution = true
+        blockExecutionCount = Int(UserDefaults.standard.string(forKey: "executionStep") ?? "") ?? 50
+        start()
+    }
 
     private func runLoop() async
     {
@@ -1370,6 +1382,20 @@ actor microbee
                     breakpointHit = false
                     pause()
                     break
+                }
+                
+                if blockExecution
+                {
+                    if blockExecutionCount == 0
+                    {
+                        blockExecution = false
+                        pause()
+                        break
+                    }
+                    else
+                    {
+                        blockExecutionCount = blockExecutionCount - 1
+                    }
                 }
                 
                 let tStates = nextInstruction()
